@@ -24,6 +24,7 @@ function snapshot(app, instance) {
       tabs.push({windowId, nativeTabId:String(t.id()), tabIndex, title:String(t.title() || ''), url:String(t.url() || ''), active:front && activeIndex === tabIndex});
     }
   }
+  // Recheck the launch after enumeration in case Chrome restarted while the tabs were read.
   if (identity() !== instance) throw new Error('Chrome restarted while listing tabs');
   return {instance,tabs};
 }

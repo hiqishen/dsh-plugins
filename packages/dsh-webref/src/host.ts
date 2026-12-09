@@ -20,6 +20,10 @@ const identityFields = {
   activeInFrontChromeWindow: {type:'boolean',description:'The tab was selected in the front Chrome window at the time of the observation.'},
 } satisfies Record<keyof ResolvedWebRef, object>
 function textOf(m:Message){return m.content.filter(b=>b.type==='text').map(b=>b.text??'').join('\n')}
+/**
+ * Collect references for authorization from the original text of accepted user messages.
+ * Match accepted messages by ID because downstream handlers may add context to their text.
+ */
 export function userRefs(messages:Message[], accepted:Message[]):string[]{
   const originals=new Map(messages.filter(m=>m.source?.kind==='user').map(m=>[m.id,textOf(m)]))
   return [...new Set(accepted.filter(m=>m.source?.kind==='user'&&originals.has(m.id)).flatMap(m=>refsInUserText(originals.get(m.id)!)))]
@@ -52,14 +56,13 @@ export function apply(ctx:HostContext){
     presentCall:(args:unknown)=>({card:'generic',title:'webref_resolve',kind:'read',rawInput:JSON.stringify(args)}),
   })
   ctx.on('agent/pre-step',async({agent,messages=[],signal},next)=>{
-    // Capture original user text before downstream context injection.
+    // Copy the content blocks before next() so downstream mutations cannot affect the snapshot.
     const original=messages.filter(m=>m.source?.kind==='user').map(m=>({...m,content:m.content.map(b=>({...b}))}))
     const decision=await next()
     if(decision.kind==='reject')return decision
     signal?.throwIfAborted()
     const refs=userRefs(original,decision.messages)
     registry.grant(agent.session.id,refs)
-    // Only the per-conversation grant changes. The accepted prompt text passes through unchanged.
     return decision
   },{prepend:true})
 }

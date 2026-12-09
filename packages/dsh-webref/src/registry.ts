@@ -14,6 +14,11 @@ export interface ResolvedWebRef {
   activeInFrontChromeWindow: boolean
 }
 
+/**
+ * Track live tab references separately from the conversations authorized to resolve them.
+ * A reference belongs to one Chrome launch and window. A restart or window move
+ * can invalidate it even when a later snapshot contains the same tab ID.
+ */
 export class Registry {
   readonly #byRef = new Map<string,RecordEntry>()
   readonly #byKey = new Map<string,string>()
@@ -54,6 +59,7 @@ export class Registry {
   grant(session:string, refs:readonly string[]){
     if(!session)return
     const set=this.#grants.get(session)??new Set<string>()
+    // Reinsertion refreshes insertion order, so the caps evict the least recent grants first.
     for(const ref of refs) if(isRef(ref)&&this.#byRef.has(ref)){set.delete(ref);set.add(ref)}
     while(set.size>64)set.delete(set.values().next().value!)
     if(set.size){this.#grants.delete(session);this.#grants.set(session,set)}
