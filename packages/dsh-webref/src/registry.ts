@@ -15,9 +15,8 @@ export interface ResolvedWebRef {
 }
 
 /**
- * Track live tab references separately from the conversations authorized to resolve them.
- * A reference belongs to one Chrome launch and window. A restart or window move
- * can invalidate it even when a later snapshot contains the same tab ID.
+ * 分别维护标签引用和各会话的解析授权。引用以 Chrome 实例、窗口和标签 ID 为身份。
+ * Chrome 重启或标签移到另一窗口后，旧引用随原身份失效。
  */
 export class Registry {
   readonly #byRef = new Map<string,RecordEntry>()
@@ -44,6 +43,7 @@ export class Registry {
   async list(query='',signal?:AbortSignal):Promise<TabCandidate[]> {
     const snap=await this.backend.list(signal)
     signal?.throwIfAborted()
+    // 在搜索和截断候选列表前，先用完整快照清理失效引用。
     this.#reconcile(snap)
     if(!snap.instance) return []
     const q=query.trim().toLowerCase()
@@ -59,7 +59,7 @@ export class Registry {
   grant(session:string, refs:readonly string[]){
     if(!session)return
     const set=this.#grants.get(session)??new Set<string>()
-    // Reinsertion refreshes insertion order, so the caps evict the least recent grants first.
+    // Set 和 Map 按插入顺序遍历。重新插入后，超限时会先淘汰最久未刷新的记录。
     for(const ref of refs) if(isRef(ref)&&this.#byRef.has(ref)){set.delete(ref);set.add(ref)}
     while(set.size>64)set.delete(set.values().next().value!)
     if(set.size){this.#grants.delete(session);this.#grants.set(session,set)}
@@ -92,7 +92,7 @@ export class Registry {
       nativeTabId:tab.nativeTabId,
       browser:'chrome',
       identitySource:'macos-apple-events',
-      // A per-plugin key correlates the same Chrome launch without disclosing PID or launch time.
+      // 用插件实例专属密钥生成可比较的启动标识，隐藏进程号和启动时间。
       browserInstanceId:createHmac('sha256',this.#instanceKey).update(item.instance).digest('hex').slice(0,32),
       tabIndex:tab.tabIndex,
       activeInFrontChromeWindow:tab.active,

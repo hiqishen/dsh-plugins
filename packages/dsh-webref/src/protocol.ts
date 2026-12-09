@@ -1,21 +1,24 @@
 export const PACKAGE = 'dsh-webref'
 export const NAMESPACE = 'webref'
 export const SOURCE = 'webref'
+
+// 客户端渲染与宿主提取引用共用同一条消息语法，保持两边对可识别格式的判断一致。
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const refPattern = new RegExp(`^dsh-webref://${uuid}$`)
 const mentionPattern = `@\\[([^\\]\\r\\n]{1,128})\\]\\((dsh-webref://${uuid})\\)`
 export const isRef = (v: unknown): v is string => typeof v === 'string' && refPattern.test(v)
+// 替换可能干扰引用语法的字符和控制字符，再按显示标签的长度上限截断。
 export const cleanTitle = (v: string) => v.replace(/[\[\]\\\r\n\x00-\x1f\x7f]/g, ' ').slice(0, 128) || 'Chrome tab'
 export function mention(ref: string, title: string) {
   if (!isRef(ref)) throw new Error('Invalid web reference')
   return `@[${cleanTitle(title)}](${ref})`
 }
+/** 从用户消息中提取完整序列化引用并去重，供宿主记录会话授权。 */
 export function refsInUserText(text: string): string[] {
-  // Only the serialized reference syntax, not arbitrary webpage text or tool results.
   return [...new Set(Array.from(text.matchAll(new RegExp(mentionPattern, 'g')), match => match[2]!))]
 }
 
-/** Find the next displayable mention without changing its serialized text. */
+/** 从给定偏移向后查找下一处引用，返回原文范围及显示标签，供消息解析保留相邻文本。 */
 export function findMention(text: string, from: number) {
   const matcher = new RegExp(mentionPattern, 'g')
   matcher.lastIndex = from
@@ -35,6 +38,7 @@ export function listRequest(v: unknown): { query?: string } {
   if (Object.keys(o).some(k => k !== 'query') || (o.query !== undefined && (typeof o.query !== 'string' || o.query.length > 256))) throw new TypeError('Invalid query')
   return o.query === undefined ? {} : { query: o.query as string }
 }
+/** 先校验返回列表的结构和数量，再逐条校验标签字段。 */
 export function parseList(v: unknown): TabList {
   const o = record(v)
   if (Object.keys(o).some(k => !['tabs','error'].includes(k)) || !Array.isArray(o.tabs) || o.tabs.length > 100 || (o.error !== undefined && typeof o.error !== 'string')) throw new TypeError('Invalid tab list')
@@ -44,7 +48,7 @@ export function parseList(v: unknown): TabList {
   }
   return o as TabList
 }
-// DSH Typert's direct Host / Client descriptors; strict parse factories on both sides.
+// 宿主和客户端共用 DSH Typert 的直接调用描述，请求和结果均由严格的 codec 校验。
 function codec(name: string, parse: (v: unknown) => unknown) {
   return {mode:'strict', typeSymbol:`${PACKAGE}#${name}`, create:()=>({parse})}
 }
