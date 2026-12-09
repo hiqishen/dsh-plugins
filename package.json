@@ -1,0 +1,15 @@
+{
+  "name": "dsh-plugins",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.6",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "bun run --workspaces build",
+    "check": "bun run build && bun run --workspaces check && bun test scripts",
+    "release:prepare": "bun scripts/prepare-release.ts"
+  }
+}

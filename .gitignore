@@ -1,0 +1,7 @@
+# Workspace dependencies and package build output
+node_modules/
+/packages/*/lib/
+/.release/
+/packages/*/*.tgz
+
+.DS_Store
