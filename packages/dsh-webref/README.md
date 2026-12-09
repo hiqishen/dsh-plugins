@@ -1,11 +1,11 @@
-# DSH WebRef · 0.1.0-alpha.4
+# DSH WebRef
 
 在 macOS 的 DSH 输入框用 `@` 选择已打开的 Chrome 标签页。发送后，消息气泡显示页面标题和文件图标。标题保存在当前客户端，提交文本只带通用标签和 `dsh-webref://…` 引用。
 
 ## 安装与使用
 
 ```sh
-dsh plugin --profile web add /path/to/dsh-webref-0.1.0-alpha.4.tgz
+dsh plugin --profile web add /path/to/dsh-webref-0.1.0.tgz
 dsh --profile web
 ```
 

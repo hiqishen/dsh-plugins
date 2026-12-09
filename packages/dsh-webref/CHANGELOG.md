@@ -1,5 +1,10 @@
 # DSH WebRef 变更日志
 
+## 0.1.0
+
+- 首个正式版。在 macOS 的 DSH 输入框用 `@` 引用 Chrome 标签页，发送后在消息气泡查看页面标题，通过 `webref_resolve` 获取标签页定位信息。
+- npm 的 `latest` 标签指向正式版，`next` 标签用于预发布版。
+
 ## 0.1.0-alpha.4
 
 - 在 macOS 的 DSH 输入框通过 `@` 选择 Chrome 中的 HTTP(S) 标签页。候选显示标题与简化 URL，并可按窗口和标签 ID 区分同名页面。

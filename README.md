@@ -13,7 +13,7 @@
 Web profile 使用 DSH 命令安装。
 
 ~~~sh
-dsh plugin --profile web add ./dsh-webref-0.1.0-alpha.4.tgz
+dsh plugin --profile web add ./dsh-webref-0.1.0.tgz
 ~~~
 
 Desktop 从「插件 → 添加插件 → 安装第三方插件」填入 tarball 的绝对路径，然后在插件列表启用 WebRef。

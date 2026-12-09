@@ -29,6 +29,7 @@ git push origin refs/tags/dsh-webref@0.1.0-alpha.4
 
 - 首个 npm 版本由有权限的维护者从同一 GitHub Release 的 tarball 发布并完成 npm 双重验证。预发布使用 next，稳定版本使用 latest。公开 GitHub Release 与 npm 发布分别验收。
 - 首包刊入 npm 后，在该包配置 GitHub Actions Trusted Publisher，仓库填本仓库，工作流文件填 release.yml。
+- 新建 Trusted Publisher 后，须在 2 天内通过该工作流成功发布一个新版本。首次成功发布会完成绑定验证。
 - 在 GitHub 仓库变量 NPM_TRUSTED_PACKAGES 中维护获准自动发布的包名 JSON 数组，例如 ["dsh-webref"]。变量默认为空。
 - 列入数组的包在 GitHub Release 完成后通过 OIDC 发布同一份 tarball，保持预发布和稳定版本的 dist-tag 约定。
 - 未授权推送或发布时，停在本地验收。
