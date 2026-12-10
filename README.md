@@ -8,6 +8,18 @@
 
 ## 安装 WebRef
 
+### 从 npm 安装
+
+Web profile 可以直接安装 [npm 上的 `dsh-webref`](https://www.npmjs.com/package/dsh-webref)。
+
+~~~sh
+dsh plugin --profile web add dsh-webref
+~~~
+
+Desktop 在「插件 → 添加插件 → 安装第三方插件」填入 `dsh-webref`，点击「安装」，安装完成后选择「立即启用」。
+
+### 从 GitHub Releases 安装
+
 从 [GitHub Releases](../../releases) 下载对应版本的 .tgz。
 
 Web profile 使用 DSH 命令安装。
