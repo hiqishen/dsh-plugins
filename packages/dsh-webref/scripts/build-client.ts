@@ -11,7 +11,7 @@ if (!build.success || build.outputs.length !== 1) {
 // DSH Alpha.4 以经典脚本加载插件。加载器调用工厂时提供 require，再读取工厂返回的 module.exports。
 const body = await build.outputs[0]!.text()
 await Bun.write(output, `window.__ModuleLoader__.load({
-  id: 'dsh-webref',
+  id: '@hiqishen/dsh-webref',
   factory: (require) => {
     const module = { exports: {} };
     const exports = module.exports;

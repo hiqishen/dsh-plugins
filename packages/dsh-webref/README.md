@@ -4,10 +4,23 @@
 
 ## 安装与使用
 
-```sh
-dsh plugin --profile web add /path/to/dsh-webref-0.1.0.tgz
-dsh --profile web
-```
+安装前请先卸载旧版 `dsh-webref`，避免新旧包同时注册。以下方式任选一种。
+
+| 来源 | Desktop「插件 → 添加插件 → 安装第三方插件」输入内容 |
+| --- | --- |
+| Git 稳定分支 | `git+https://github.com/hiqishen/dsh-plugins.git#install/dsh-webref` |
+| [npm](https://www.npmjs.com/package/@hiqishen/dsh-webref) | `@hiqishen/dsh-webref` |
+| [GitHub Releases](https://github.com/hiqishen/dsh-plugins/releases) | 下载的 `hiqishen-dsh-webref-*.tgz` 绝对路径 |
+
+Desktop 安装后选择「立即启用」。Web profile 使用以下任意一条命令，安装后重新启动 DSH。
+
+~~~sh
+dsh plugin --profile web add 'git+https://github.com/hiqishen/dsh-plugins.git#install/dsh-webref'
+dsh plugin --profile web add @hiqishen/dsh-webref
+dsh plugin --profile web add ./hiqishen-dsh-webref-0.2.0.tgz
+~~~
+
+Git 地址要保留 `#install/dsh-webref`。该分支随稳定版更新，根目录包含已编译的插件。源码在 [main 分支的 packages/dsh-webref](https://github.com/hiqishen/dsh-plugins/tree/main/packages/dsh-webref)。
 
 从 `@` 菜单的 Chrome 网页分组选中候选。同名候选可按窗口和标签 ID 区分。列表使用 macOS Apple Events，首次读取可能需要授权 DSH 进程访问 Chrome。标签关闭、移到另一窗口或 Chrome 重启后，请重新选择。
 
@@ -30,7 +43,7 @@ dsh --profile web
 
 ## 浏览器运行时接口
 
-`dsh-webref/runtime` 导出 `createWebRefHandoff`。它接受同一已授权浏览器连接的 `listTabs()` 和只绑定句柄的 `getTab(id)`。调用方把候选的 `id` 和 `providerTabId` 交给 `select()`，再把返回的引用交给同一实例的 `resolve()`。连接重置后重新创建实例。具体的网页操作由运行时原有的 API 执行。
+`@hiqishen/dsh-webref/runtime` 导出 `createWebRefHandoff`。它接受同一已授权浏览器连接的 `listTabs()` 和只绑定句柄的 `getTab(id)`。调用方把候选的 `id` 和 `providerTabId` 交给 `select()`，再把返回的引用交给同一实例的 `resolve()`。连接重置后重新创建实例。具体的网页操作由运行时原有的 API 执行。
 
 该导出供浏览器运行时接入方使用。当前 DSH 插件的候选和定位回执来自 JXA。
 
@@ -40,6 +53,6 @@ dsh --profile web
 
 ```sh
 bun install
-bun run --filter dsh-webref build
-bun run --filter dsh-webref check
+bun run --filter @hiqishen/dsh-webref build
+bun run --filter @hiqishen/dsh-webref check
 ```

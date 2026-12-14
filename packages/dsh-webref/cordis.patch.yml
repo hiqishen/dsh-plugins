@@ -1,4 +1,4 @@
 - insert:
     - id: webref
-      name: dsh-webref
+      name: '@hiqishen/dsh-webref'
       config: {}

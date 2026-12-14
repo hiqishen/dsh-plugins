@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test'
 import { parseReleaseTag, releaseNotes } from './prepare-release.ts'
 
 test('插件 tag 使用独立的 SemVer', () => {
-  expect(parseReleaseTag('dsh-webref@0.1.0-alpha.4')).toEqual({
-    name: 'dsh-webref',
+  expect(parseReleaseTag('@hiqishen/dsh-webref@0.1.0-alpha.4')).toEqual({
+    name: '@hiqishen/dsh-webref',
     version: '0.1.0-alpha.4',
     prerelease: true,
   })
-  expect(parseReleaseTag('dsh-webref@1.0.0').prerelease).toBe(false)
+  expect(parseReleaseTag('@hiqishen/dsh-webref@1.0.0').prerelease).toBe(false)
 })
 
 test('拒绝仓库级 tag、路径片段、非规范版本和构建后缀', () => {
-  for (const tag of ['v0.1.0', 'dsh-../webref@1.0.0', 'dsh-webref@01.0.0', 'dsh-webref@1.0.0-alpha.01', 'dsh-webref@1.0.0+local']) {
+  for (const tag of ['v0.1.0', 'dsh-webref@1.0.0', '@other/dsh-webref@1.0.0', '@hiqishen/dsh-../webref@1.0.0', 'dsh-../webref@1.0.0', '@hiqishen/dsh-webref@01.0.0', '@hiqishen/dsh-webref@1.0.0-alpha.01', '@hiqishen/dsh-webref@1.0.0+local']) {
     expect(() => parseReleaseTag(tag)).toThrow()
   }
 })

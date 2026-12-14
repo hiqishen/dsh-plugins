@@ -3,7 +3,7 @@ name: Release plugin
 on:
   push:
     tags:
-      - 'dsh-*@*'
+      - '@hiqishen/dsh-*@*'
 
 permissions:
   contents: read
@@ -78,6 +78,18 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file "$RELEASE_DIR/notes.md" \
             "${release_flags[@]}"
+
+      - name: Publish stable Git installation branch
+        if: steps.release.outputs.prerelease == 'false'
+        env:
+          ASSET: ${{ steps.release.outputs.asset }}
+          PACKAGE: ${{ steps.release.outputs.package_name }}
+          VERSION: ${{ steps.release.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh auth setup-git
+          gh release download "$GITHUB_REF_NAME" --pattern "$ASSET" --dir "$RUNNER_TEMP/verified"
+          bash scripts/install-branch.sh "$RUNNER_TEMP/verified/$ASSET" "$PACKAGE" "$VERSION"
 
   npm-publish:
     # npm packages must be bootstrapped and configured as trusted publishers before opting in.

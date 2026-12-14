@@ -8,27 +8,23 @@
 
 ## 安装 WebRef
 
-### 从 npm 安装
+安装前请先卸载旧版 `dsh-webref`，避免新旧包同时注册。以下方式任选一种。
 
-Web profile 可以直接安装 [npm 上的 `dsh-webref`](https://www.npmjs.com/package/dsh-webref)。
+| 来源 | Desktop「插件 → 添加插件 → 安装第三方插件」输入内容 |
+| --- | --- |
+| Git 稳定分支 | `git+https://github.com/hiqishen/dsh-plugins.git#install/dsh-webref` |
+| [npm](https://www.npmjs.com/package/@hiqishen/dsh-webref) | `@hiqishen/dsh-webref` |
+| [GitHub Releases](https://github.com/hiqishen/dsh-plugins/releases) | 下载的 `hiqishen-dsh-webref-*.tgz` 绝对路径 |
 
-~~~sh
-dsh plugin --profile web add dsh-webref
-~~~
-
-Desktop 在「插件 → 添加插件 → 安装第三方插件」填入 `dsh-webref`，点击「安装」，安装完成后选择「立即启用」。
-
-### 从 GitHub Releases 安装
-
-从 [GitHub Releases](../../releases) 下载对应版本的 .tgz。
-
-Web profile 使用 DSH 命令安装。
+Desktop 安装后选择「立即启用」。Web profile 使用以下任意一条命令，安装后重新启动 DSH。
 
 ~~~sh
-dsh plugin --profile web add ./dsh-webref-0.1.0.tgz
+dsh plugin --profile web add 'git+https://github.com/hiqishen/dsh-plugins.git#install/dsh-webref'
+dsh plugin --profile web add @hiqishen/dsh-webref
+dsh plugin --profile web add ./hiqishen-dsh-webref-0.2.0.tgz
 ~~~
 
-Desktop 从「插件 → 添加插件 → 安装第三方插件」填入 tarball 的绝对路径，然后在插件列表启用 WebRef。
+Git 地址要保留 `#install/dsh-webref`。该分支随稳定版更新，根目录包含已编译的插件。源码在 [main 分支的 packages/dsh-webref](https://github.com/hiqishen/dsh-plugins/tree/main/packages/dsh-webref)。
 
 ## 本地开发
 
@@ -38,3 +34,9 @@ bun run check
 ~~~
 
 各插件的说明和变更记录在 packages/ 内。工作区、包名、tag 和发布约定见 [AGENTS.md](AGENTS.md)。
+
+## 仓库简介和话题
+
+插件清单来自 `packages/*/package.json` 的公开包名和 description。运行 `bun scripts/sync-metadata.ts` 预览，添加 `--apply` 写入 GitHub。同步会重建简介、补齐插件话题并保留现有话题。
+
+在 Actions 仓库密钥中配置仅对本仓库有 Administration 写权限的 `REPOSITORY_METADATA_TOKEN` 后，main 检查通过时自动同步。未配置时跳过同步。

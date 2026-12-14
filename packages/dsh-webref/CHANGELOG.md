@@ -1,5 +1,10 @@
 # DSH WebRef 变更日志
 
+## 0.2.0
+
+- npm 包名改为 `@hiqishen/dsh-webref`。升级前请卸载旧包 `dsh-webref`，避免重复注册。已有消息的网页引用和本地标题继续沿用原格式。
+- 支持通过同仓库的 `install/dsh-webref` 分支直接安装预构建插件。
+
 ## 0.1.0
 
 - 首个正式版。在 macOS 的 DSH 输入框用 `@` 引用 Chrome 标签页，发送后在消息气泡查看页面标题，通过 `webref_resolve` 获取标签页定位信息。

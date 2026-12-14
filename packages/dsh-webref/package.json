@@ -1,7 +1,7 @@
 {
-  "name": "dsh-webref",
-  "version": "0.1.0",
-  "description": "Backend-neutral Chrome tab references for DeepSeek Harness on macOS",
+  "name": "@hiqishen/dsh-webref",
+  "version": "0.2.0",
+  "description": "在 macOS 上引用 Chrome 标签页",
   "keywords": [
     "dsh-plugin",
     "dsh",

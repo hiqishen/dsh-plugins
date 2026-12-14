@@ -21,3 +21,22 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
       - run: bun run check
+
+  metadata:
+    if: github.event_name == 'push'
+    needs: workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Sync plugin description and topics
+        env:
+          GH_TOKEN: ${{ secrets.REPOSITORY_METADATA_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            bun scripts/sync-metadata.ts --apply
+          else
+            echo "::notice::未配置 REPOSITORY_METADATA_TOKEN，跳过仓库简介和话题同步"
+          fi

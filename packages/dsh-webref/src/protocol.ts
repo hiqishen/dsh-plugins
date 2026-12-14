@@ -1,4 +1,4 @@
-export const PACKAGE = 'dsh-webref'
+export const PACKAGE = '@hiqishen/dsh-webref'
 export const NAMESPACE = 'webref'
 export const SOURCE = 'webref'
 

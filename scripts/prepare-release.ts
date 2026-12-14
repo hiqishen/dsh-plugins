@@ -3,12 +3,12 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export function parseReleaseTag(tag: string) {
-  const pkg = /^(dsh-[a-z0-9]+(?:-[a-z0-9]+)*)@(.+)$/.exec(tag)
+  const pkg = /^(@hiqishen\/dsh-[a-z0-9]+(?:-[a-z0-9]+)*)@(.+)$/.exec(tag)
   const version = pkg?.[2]
   const semver = version && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version)
-  // A purely numeric prerelease component cannot start with zero.
+  // 纯数字预发布标识不能有前导零。
   if (!pkg || !version || !semver || semver[1]?.split('.').some(part => /^0\d+$/.test(part))) {
-    throw new Error('发布 tag 必须使用 dsh-<插件名>@<SemVer>，例如 dsh-webref@0.1.0-alpha.4')
+    throw new Error('发布 tag 必须使用 @hiqishen/dsh-<插件名>@<SemVer>，例如 @hiqishen/dsh-webref@0.1.0-alpha.4')
   }
   return { name: pkg[1]!, version, prerelease: semver[1] !== undefined }
 }
@@ -30,9 +30,8 @@ export function releaseNotes(changelog: string, version: string): string {
 function prepareRelease(tag: string) {
   const { name, version, prerelease } = parseReleaseTag(tag)
   const root = fileURLToPath(new URL('../', import.meta.url))
-  const packageDir = 'packages/' + name
+  const packageDir = 'packages/' + name.split('/')[1]
   const manifest = JSON.parse(readFileSync(join(root, packageDir, 'package.json'), 'utf8'))
-  // Confirm the tag against the committed package, not against the repository version.
   if (manifest.name !== name || manifest.version !== version || manifest.private === true) {
     throw new Error('发布 tag 与插件的 package.json 名称、版本或公开状态不匹配')
   }
@@ -44,7 +43,8 @@ function prepareRelease(tag: string) {
     package_name: name,
     package_dir: packageDir,
     version,
-    asset: name + '-' + version + '.tgz',
+    // npm pack 会移除 scope 前的 @，并把斜线替换成连字符。
+    asset: name.slice(1).replace('/', '-') + '-' + version + '.tgz',
     prerelease: String(prerelease),
     npm_tag: prerelease ? 'next' : 'latest',
     release_dir: releaseDir,
